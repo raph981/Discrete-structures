@@ -19,6 +19,12 @@ Covered so far:
 | 10 – Hall's theorem | Hall's condition (proof via König), k-regular bipartite ⇒ perfect matching, 2k-regular ⇒ 2-factor | Hall's condition explorer, 2-factor construction in four steps |
 | 11 – Network flows and Menger | Flows, s–t cuts, max-flow min-cut, augmenting path algorithm, unit capacities, Menger's theorem | Ford–Fulkerson step by step with residual network and min cut, Menger paths and separator |
 | 12 – Edmonds–Karp and blossoms | Irrational capacities, Edmonds–Karp O(m²n), alternating search in general graphs, blossoms and contraction | Exact φ-power table and plot, path-choice comparison, blossom search with contraction |
+| 13 – Blossom algorithm and Tutte–Berge | Proof of the blossom lemma (stem swap), complete blossom algorithm, Tutte–Berge formula, Tutte's theorem | Edmonds' algorithm phase by phase (contract, find path, re-expand), Tutte/Tutte–Berge explorer |
+| 14 – Planar graphs | Plane drawings, faces, Euler's formula, triangulations, m ≤ 3n − 6, K₅ non-planar, Fáry's theorem, art gallery lemma | Drag-to-untangle drawing with crossings, colored faces and live n − m + f, art gallery polygon |
+
+**Exercise sheets** (route `#/exerciseN`): sheet 7 – Tutte / Tutte–Berge, planar graphs with large girth,
+gluing planar graphs with Fáry. Every problem links to the relevant lecture sections, recaps the needed
+facts, offers step-by-step hints (no full solutions) and an interactive figure.
 
 ## Running it
 
@@ -80,9 +86,11 @@ js/lib/graphs/           pure, tested graph algorithms (no DOM)
   blocks.js              ear decompositions, cut vertices/edges, blocks, block tree
   matching.js            matchings, augmenting paths, bipartite search, König, Hall, 2-factors, blossoms
   flow.js                networks, Ford–Fulkerson / Edmonds–Karp, min cuts, Menger, irrational example
+  tutte.js               odd components, Tutte–Berge witness, Tutte's condition
+  planar.js              crossings, faces of straight-line drawings, visibility (art gallery)
 js/data/graphs.js        example graphs with positions, edge weights, bipartite examples and flow networks
 js/widgets/              interactive figures, one file each
-js/content/              lecture content, one file per lecture
+js/content/              lectures (lectureNN.js) and exercise sheets (exerciseNN.js), one file each
   blocks.js              building blocks: box(), proof(), exercise(), widget(), …
 tests/                   unit tests (node:test)
 vendor/katex/            bundled KaTeX (MIT license)
@@ -95,11 +103,18 @@ nothing about the DOM, which keeps it easy to test.
 
 **New lecture**
 
-1. Create `js/content/lecture13.js` following `lecture01.js`: an object with `id`, `number`, `title`,
+1. Create `js/content/lecture15.js` following `lecture01.js`: an object with `id`, `number`, `title`,
    `summary` and `sections` (each with `id`, `title`, `body`).
 2. Import it in `js/content/index.js` and append it to `LECTURES`.
 
 Navigation, table of contents and previous/next links are generated automatically.
+
+**New exercise sheet**
+
+1. Create `js/content/exercise08.js` following `exercise07.js`. The blocks `problem()`, `topics()` and
+   `hint()` from `blocks.js` give the problem statement, the links to lecture sections
+   (`['#/lecture13/tutte-theorem', 'Tutte’s theorem']`) and collapsible hints.
+2. Import it in `js/content/index.js` and append it to `EXERCISES`.
 
 **New widget**
 

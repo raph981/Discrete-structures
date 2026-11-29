@@ -30,6 +30,8 @@ function svg(tag, attrs = {}) {
  * @property {{u: string, v: string, label?: string, className?: string}[]} [arcs]
  *           directed edges drawn as arrows u → v (in addition to the undirected edges of `graph`);
  *           if both u → v and v → u are present, both are drawn slightly curved
+ * @property {{points: {x: number, y: number}[], className?: string}[]} [faces]  filled polygons drawn behind the edges
+ * @property {{x: number, y: number, className?: string}[]} [dots]               small marks (e.g. sample points)
  */
 
 /**
@@ -47,9 +49,10 @@ export function graphView({
   marker.append(svg('path', { d: 'M0,0 L10,5 L0,10 z', class: 'graph__arrowhead' }));
   defs.append(marker);
   element.append(defs);
+  const faceLayer = svg('g', { class: 'graph__faces' });
   const edgeLayer = svg('g', { class: 'graph__edges' });
   const vertexLayer = svg('g', { class: 'graph__vertices' });
-  element.append(edgeLayer, vertexLayer);
+  element.append(faceLayer, edgeLayer, vertexLayer);
 
   /** @type {GraphViewState} */
   let state = { graph: null, positions: {} };
@@ -61,6 +64,13 @@ export function graphView({
     const { graph, vertexClass, edgeClass, vertexLabel = (v) => v, edgeLabel, ghostEdges = [] } = state;
     edgeLayer.replaceChildren();
     vertexLayer.replaceChildren();
+    faceLayer.replaceChildren();
+    for (const face of state.faces ?? []) {
+      faceLayer.append(svg('polygon', { points: face.points.map((p) => `${p.x},${p.y}`).join(' '), class: `graph__face ${face.className ?? ''}` }));
+    }
+    for (const dot of state.dots ?? []) {
+      faceLayer.append(svg('circle', { cx: dot.x, cy: dot.y, r: 2.6, class: `graph__dot ${dot.className ?? ''}` }));
+    }
     if (!graph) return;
 
     for (const [u, v] of ghostEdges) {

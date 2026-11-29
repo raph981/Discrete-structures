@@ -54,4 +54,10 @@ export const WIDGETS = {
   'menger': () => import('./menger.js'),
   'irrational-flow': () => import('./irrational-flow.js'),
   'blossom-search': () => import('./blossom-search.js'),
+  // Lecture 13: blossom algorithm, Tutte–Berge
+  'edmonds': () => import('./edmonds.js'),
+  'tutte': () => import('./tutte.js'),
+  // Lecture 14: planar graphs
+  'planar-faces': () => import('./planar-faces.js'),
+  'art-gallery': () => import('./art-gallery.js'),
 };

@@ -364,3 +364,82 @@ export function contractBlossom(G, M, blossom, name = 'b′') {
   const matching = M.filter(([u, v]) => !(inside.has(u) && inside.has(v))).map(([u, v]) => [map(u), map(v)]);
   return { graph: H, matching, name };
 }
+
+/* ---------- Edmonds' blossom algorithm (lecture 13) ---------- */
+
+/**
+ * Expands an augmenting path P′ of the contracted graph G′ back into G (proof of the blossom lemma, "⇐").
+ * If P′ avoids b′ it is already a path of G. Otherwise b′ is entered by the matched stem edge at the base
+ * (or b′ is an endpoint, when the base is unmatched) and left by a non-matching edge b′t. Choose a blossom
+ * vertex t′ adjacent to t and walk around the blossom from the base to t′ along the side of even length –
+ * that walk starts and ends with non-matching edges at the base and an M-edge at t′, so the result alternates.
+ * @param {string[]} blossom  odd cycle [base, c₁, …, c₂ₖ] (closing edge c₂ₖ–base implied)
+ */
+export function liftPath(G, M, pathPrime, blossom, name) {
+  const i = pathPrime.indexOf(name);
+  if (i === -1) return [...pathPrime];
+  const base = blossom[0];
+  const stem = matchingMap(M).get(base); // undefined if the base is unmatched
+  const before = pathPrime[i - 1];
+  const after = pathPrime[i + 1];
+  // t: the neighbour of b′ on P′ reached by a non-matching edge (not the base's mate)
+  const t = [before, after].find((x) => x !== undefined && x !== stem);
+  const tPrime = blossom.find((x) => G.hasEdge(x, t));
+  const j = blossom.indexOf(tPrime);
+  // two ways round the cycle from the base to t′; take the one with an even number of edges
+  const inside = j % 2 === 0 ? blossom.slice(0, j + 1) : [base, ...blossom.slice(j).reverse()];
+  const segment = t === before ? [...inside].reverse() : inside;
+  return [...pathPrime.slice(0, i), ...segment, ...pathPrime.slice(i + 1)];
+}
+
+/** A vertex name not used in G. */
+function freshName(G, prefix) {
+  for (let k = 1; ; k++) if (!G.hasVertex(`${prefix}${k}`)) return `${prefix}${k}`;
+}
+
+/**
+ * One phase of Edmonds' algorithm: search; while a blossom is found, contract it and search again.
+ * When an augmenting path appears in the last graph, re-expand the blossoms one by one.
+ * @returns {{levels: {graph: Graph, matching: [string, string][], search: ReturnType<typeof alternatingSearch>,
+ *                     blossom: string[]|null, name: string|null}[],
+ *            lifted: string[][], path: string[]|null}}
+ *   levels[0] is G itself; lifted[k] is the augmenting path in levels[k].graph (empty if none was found)
+ */
+export function blossomPhase(G, M) {
+  const levels = [];
+  let graph = G;
+  let matching = M;
+  for (;;) {
+    const search = alternatingSearch(graph, matching);
+    const level = { graph, matching, search, blossom: null, name: null };
+    levels.push(level);
+    if (search.result !== 'blossom') break;
+    const name = freshName(G, 'B');
+    level.blossom = search.blossom;
+    level.name = name;
+    ({ graph, matching } = contractBlossom(graph, matching, search.blossom, name));
+  }
+  const last = levels.at(-1);
+  if (last.search.result === 'maximum') return { levels, lifted: [], path: null };
+  const lifted = new Array(levels.length);
+  lifted[levels.length - 1] = last.search.path;
+  for (let k = levels.length - 2; k >= 0; k--) {
+    lifted[k] = liftPath(levels[k].graph, levels[k].matching, lifted[k + 1], levels[k].blossom, levels[k].name);
+  }
+  return { levels, lifted, path: lifted[0] };
+}
+
+/**
+ * Edmonds' blossom algorithm: repeat phases, augmenting along each path found, until no path exists.
+ * @returns {{phases: {M: [string, string][], phase: ReturnType<typeof blossomPhase>}[], M: [string, string][]}}
+ */
+export function edmonds(G, start = []) {
+  let M = start.map((e) => [...e]);
+  const phases = [];
+  for (;;) {
+    const phase = blossomPhase(G, M);
+    phases.push({ M, phase });
+    if (!phase.path) return { phases, M };
+    M = augment(M, phase.path);
+  }
+}

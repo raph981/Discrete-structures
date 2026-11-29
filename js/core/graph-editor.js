@@ -133,6 +133,8 @@ export function graphEditor({
       edgeLabel: undefined,
       ghostEdges: [],
       arcs: [],
+      faces: [],
+      dots: [],
       ...extra,
       vertexClass: (v) => `${baseVertexClass(v)}${v === selected ? ' is-selected' : ''}`,
     });

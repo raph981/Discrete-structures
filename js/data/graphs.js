@@ -187,6 +187,34 @@ export const EXAMPLES = {
     vertices: ring(['0', '1', '2', '3', '4', '5', '6', '7'], 300, 182, 150),
     edges: ['0', '1', '2', '3', '4', '5', '6', '7'].flatMap((v, i, a) => [[v, a[(i + 1) % 8]], [v, a[(i + 2) % 8]]]),
   },
+  /** Lecture 14: plane drawings with straight edges. */
+  k4plane: {
+    label: 'K₄ (plane)',
+    vertices: { a: [300, 40], b: [100, 320], c: [500, 320], d: [300, 220] },
+    edges: completeEdges(['a', 'b', 'c', 'd']),
+  },
+  cubePlane: {
+    label: 'Cube (plane)',
+    vertices: { a: [100, 40], b: [500, 40], c: [500, 330], d: [100, 330], e: [220, 120], f: [380, 120], g: [380, 250], h: [220, 250] },
+    edges: [...cycleEdges(['a', 'b', 'c', 'd']), ...cycleEdges(['e', 'f', 'g', 'h']), ['a', 'e'], ['b', 'f'], ['c', 'g'], ['d', 'h']],
+  },
+  triangulation: {
+    label: 'A triangulation',
+    vertices: { a: [300, 20], b: [40, 340], c: [560, 340], d: [300, 250], e: [220, 200], f: [300, 310], g: [380, 200] },
+    edges: [['a', 'b'], ['b', 'c'], ['c', 'a'], ['d', 'a'], ['d', 'b'], ['d', 'c'], ['e', 'a'], ['e', 'b'], ['e', 'd'], ['f', 'b'], ['f', 'c'], ['f', 'd'], ['g', 'a'], ['g', 'c'], ['g', 'd']],
+  },
+  /** Exercise 7.3: two plane K₄'s glued together along the edge uv. */
+  glued: {
+    label: 'Two K₄ glued along uv',
+    vertices: { u: [300, 40], v: [300, 330], p: [120, 190], q: [230, 190], r: [480, 190], s: [370, 190] },
+    edges: [['u', 'v'], ['u', 'p'], ['v', 'p'], ['u', 'q'], ['v', 'q'], ['p', 'q'], ['u', 'r'], ['v', 'r'], ['u', 's'], ['v', 's'], ['r', 's']],
+  },
+  /** Lecture 13: the augmenting path h–e–c–f is only found after contracting the blossom (f, c, e). */
+  blossomPath: {
+    label: 'Triangle with stems',
+    vertices: { b: [50, 180], g: [160, 180], f: [280, 180], c: [400, 70], e: [400, 290], h: [540, 290] },
+    edges: [['b', 'g'], ['g', 'f'], ['f', 'c'], ['f', 'e'], ['c', 'e'], ['e', 'h']],
+  },
   empty: {
     label: 'Empty',
     vertices: {},
@@ -362,5 +390,17 @@ export const NETWORKS = {
     s: 's', t: 't',
     vertices: { s: [50, 180], a: [180, 70], b: [180, 180], c: [180, 290], d: [380, 70], e: [380, 180], f: [380, 290], t: [550, 180] },
     arcs: [['s', 'a', 1], ['s', 'b', 1], ['s', 'c', 1], ['a', 'd', 1], ['a', 'e', 1], ['b', 'd', 1], ['c', 'e', 1], ['c', 'f', 1], ['b', 'f', 1], ['d', 't', 1], ['e', 't', 1], ['f', 't', 1]],
+  },
+};
+
+/** Polygons for the art gallery lemma (lecture 14); `none: true` marks one with no point seeing every vertex. */
+export const POLYGONS = {
+  dart: { label: '4 vertices (dart)', points: [[100, 60], [520, 180], [100, 300], [260, 180]] },
+  arrow: { label: '5 vertices', points: [[80, 40], [300, 190], [520, 40], [420, 330], [180, 330]] },
+  tee: { label: '5 vertices (T)', points: [[60, 50], [540, 50], [330, 130], [300, 330], [270, 130]] },
+  comb: {
+    label: '12 vertices (comb)',
+    none: true,
+    points: [[40, 340], [560, 340], [560, 40], [500, 40], [500, 280], [330, 280], [330, 40], [270, 40], [270, 280], [100, 280], [100, 40], [40, 40]],
   },
 };

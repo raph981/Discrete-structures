@@ -239,3 +239,62 @@ test('smallest maximal matching is maximal and can be smaller than maximum', asy
   assert.equal(smallestMaximalMatching(ex('path4')).length, 1);
   assert.ok(smallestMaximalMatching(ex('grid')).length < maximumMatchingSize(ex('grid')));
 });
+
+test('lecture 13: Edmonds blossom algorithm finds maximum matchings; lifted paths are augmenting', async () => {
+  const { edmonds, blossomPhase } = await import('../js/lib/graphs/matching.js');
+  let contractions = 0;
+  const graphs = [...['blossom', 'petersen', 'c5', 'k5', 'heawood', 'grid', 'matchingNotes', 'blocky'].map(ex),
+    ...Array.from({ length: 60 }, (_, s) => randomGraph(10, 0.25 + (s % 4) * 0.08, s + 100))];
+  for (const G of graphs) {
+    const { phases, M } = edmonds(G, greedyMatching(G));
+    assert.ok(isMatching(G, M));
+    assert.equal(M.length, maximumMatchingSize(G));
+    for (const { M: Mi, phase } of phases) {
+      contractions += phase.levels.length - 1;
+      if (phase.path) phase.lifted.forEach((p, k) => assert.ok(isAugmentingPath(phase.levels[k].graph, phase.levels[k].matching, p)));
+    }
+  }
+  assert.ok(contractions > 5, `only ${contractions} contractions exercised`);
+  const r = blossomPhase(ex('blossom'), [['s1', 'b'], ['c1', 'c2'], ['c3', 'c4'], ['x', 'y']]);
+  assert.equal(r.levels.length, 2);
+});
+
+test('lecture 13: Tutte–Berge formula and Tutte condition', async () => {
+  const { tutteBergeWitness, tutteViolator, deficiency } = await import('../js/lib/graphs/tutte.js');
+  for (const G of [...['blossom', 'petersen', 'star', 'tree', 'blocky', 'path4'].map(ex), ...[1, 2, 3, 4, 5, 6].map((s) => randomGraph(9, 0.25, s))]) {
+    const { value, unmatched, S } = tutteBergeWitness(G);
+    assert.equal(value, unmatched);
+    assert.equal(deficiency(G, S), value);
+  }
+  assert.equal(tutteViolator(ex('petersen')), null);
+  assert.deepEqual(tutteViolator(ex('star')), ['c']);
+});
+
+test('lecture 14: faces and Euler formula on plane drawings', async () => {
+  const { faces, drawingProblems } = await import('../js/lib/graphs/planar.js');
+  const expect = { k4plane: 4, cubePlane: 6, tree: 1, c5: 2, triangulation: 2 * 7 - 4, glued: 7 };
+  for (const [key, f] of Object.entries(expect)) {
+    const { graph, positions } = loadExample(key);
+    const probs = drawingProblems(graph, positions);
+    assert.equal(probs.crossing.length + probs.through.length, 0, key);
+    const r = faces(graph, positions);
+    assert.equal(r.count, f, key);
+    assert.equal(graph.order - graph.size + r.count, 1 + r.componentCount, key);
+  }
+  const { graph, positions } = loadExample('forest');
+  const r = faces(graph, positions);
+  assert.equal(r.count, 1);
+  assert.ok(drawingProblems(ex('k5'), loadExample('k5').positions).crossing.length > 0);
+});
+
+test('lecture 14: art gallery visibility', async () => {
+  const { seeAllPoints, isSimplePolygon } = await import('../js/lib/graphs/planar.js');
+  const { POLYGONS } = await import('../js/data/graphs.js');
+  for (const [key, spec] of Object.entries(POLYGONS)) {
+    const poly = spec.points.map(([x, y]) => ({ x, y }));
+    assert.ok(isSimplePolygon(poly), key);
+    const pts = seeAllPoints(poly, 6);
+    if (spec.points.length <= 5) assert.ok(pts.length > 0, key);
+    if (spec.none) assert.equal(pts.length, 0, key);
+  }
+});

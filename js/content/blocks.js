@@ -81,3 +81,32 @@ export function lead(text) {
 export function term(text) {
   return `<dfn class="term">${text}</dfn>`;
 }
+
+/* ---------- Exercise sheets ---------- */
+
+/**
+ * A problem of an exercise sheet.
+ * @param {string} label   e.g. "1 (a)"
+ * @param {number} points
+ * @param {string} statement
+ */
+export function problem(label, points, statement) {
+  return `<div class="problem">
+    <div class="problem__head"><span>Problem ${label}</span><span class="problem__points">${points} point${points === 1 ? '' : 's'}</span></div>
+    <div class="problem__body">${statement}</div>
+  </div>`;
+}
+
+/**
+ * Links to the lecture topics a problem builds on.
+ * @param {[string, string][]} links  [href, text] pairs, e.g. ['#/lecture13/tutte', "Tutte's theorem"]
+ */
+export function topics(links) {
+  return `<nav class="topics" aria-label="Relevant lecture topics"><span class="topics__title">Relevant topics:</span>
+    <ul>${links.map(([href, text]) => `<li><a href="${href}">${text}</a></li>`).join('')}</ul></nav>`;
+}
+
+/** A collapsible hint. */
+export function hint(body, title = 'Hint') {
+  return `<details class="hint"><summary>${title}</summary><div class="hint__body">${body}</div></details>`;
+}

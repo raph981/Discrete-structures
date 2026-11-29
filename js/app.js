@@ -5,8 +5,9 @@
  *   #/                    home page
  *   #/lecture1            lecture 1
  *   #/lecture1/section    lecture 1, scrolled to a section
+ *   #/exercise7           exercise sheet 7 (any page id from content/index.js works the same way)
  */
-import { LECTURES, findLecture } from './content/index.js';
+import { COLLECTIONS, findPage } from './content/index.js';
 import { renderMath } from './core/math.js';
 import { mountWidgets } from './core/widgets.js';
 
@@ -29,15 +30,17 @@ function lectureHref(lecture, section) {
 function renderNav() {
   nav.innerHTML = `
     <a class="nav__home" href="#/">Overview</a>
-    ${LECTURES.map((lecture) => `
-      <div class="nav__group" data-lecture="${lecture.id}">
-        <a class="nav__lecture" href="${lectureHref(lecture)}">
-          <span class="nav__number">L${lecture.number}</span> ${lecture.title}
-        </a>
-        <ol class="nav__sections">
-          ${lecture.sections.map((s) => `<li><a href="${lectureHref(lecture, s)}" data-section="${s.id}">${s.title}</a></li>`).join('')}
-        </ol>
-      </div>`).join('')}`;
+    ${COLLECTIONS.map((collection) => `
+      <p class="nav__heading">${collection.heading}</p>
+      ${collection.pages.map((page) => `
+        <div class="nav__group" data-lecture="${page.id}">
+          <a class="nav__lecture" href="${lectureHref(page)}">
+            <span class="nav__number">${collection.short}${page.number}</span> ${page.title}
+          </a>
+          <ol class="nav__sections">
+            ${page.sections.map((s) => `<li><a href="${lectureHref(page, s)}" data-section="${s.id}">${s.title}</a></li>`).join('')}
+          </ol>
+        </div>`).join('')}`).join('')}`;
 }
 
 function renderHome() {
@@ -48,27 +51,33 @@ function renderHome() {
       <p class="lead">The lecture content explained step by step – with graphs you can draw, drag and experiment with.
       Every definition comes with an example you can change, and every proof with a picture of why it works.</p>
     </header>
-    <section class="card-grid">
-      ${LECTURES.map((l) => `
-        <a class="lecture-card" href="${lectureHref(l)}">
-          <span class="lecture-card__number">Lecture ${l.number}</span>
-          <span class="lecture-card__title">${l.title}</span>
-          <span class="lecture-card__summary">${l.summary}</span>
-        </a>`).join('')}
-    </section>`;
+    ${COLLECTIONS.map((collection) => `
+      <section class="home-collection">
+        <h2>${collection.heading}</h2>
+        <div class="card-grid">
+          ${collection.pages.map((p) => `
+            <a class="lecture-card" href="${lectureHref(p)}">
+              <span class="lecture-card__number">${collection.name} ${p.number}</span>
+              <span class="lecture-card__title">${p.title}</span>
+              <span class="lecture-card__summary">${p.summary}</span>
+            </a>`).join('')}
+        </div>
+      </section>`).join('')}`;
   renderMath(main);
 }
 
-function renderLecture(lecture) {
-  const index = LECTURES.indexOf(lecture);
-  const prev = LECTURES[index - 1];
-  const next = LECTURES[index + 1];
+function renderLecture(lecture, collection) {
+  const pages = collection.pages;
+  const index = pages.indexOf(lecture);
+  const prev = pages[index - 1];
+  const next = pages[index + 1];
+  const label = (p) => `${collection.short}${p.number}: ${p.title}`;
   main.innerHTML = `
     <header class="page-header">
-      <p class="eyebrow">Lecture ${lecture.number}</p>
+      <p class="eyebrow">${collection.name} ${lecture.number}</p>
       <h1>${lecture.title}</h1>
       <p class="lead">${lecture.summary}</p>
-      <nav class="toc" aria-label="Contents of this lecture">
+      <nav class="toc" aria-label="Contents of this page">
         <ol>${lecture.sections.map((s) => `<li><a href="${lectureHref(lecture, s)}">${s.title}</a></li>`).join('')}</ol>
       </nav>
     </header>
@@ -77,9 +86,9 @@ function renderLecture(lecture) {
         <h2 id="${s.id}-title">${s.title}</h2>
         ${s.body}
       </section>`).join('')}
-    <nav class="pager" aria-label="Lectures">
-      ${prev ? `<a class="pager__prev" href="${lectureHref(prev)}">← L${prev.number}: ${prev.title}</a>` : '<span></span>'}
-      ${next ? `<a class="pager__next" href="${lectureHref(next)}">L${next.number}: ${next.title} →</a>` : ''}
+    <nav class="pager" aria-label="${collection.heading}">
+      ${prev ? `<a class="pager__prev" href="${lectureHref(prev)}">← ${label(prev)}</a>` : '<span></span>'}
+      ${next ? `<a class="pager__next" href="${lectureHref(next)}">${label(next)} →</a>` : ''}
     </nav>`;
   renderMath(main);
   return mountWidgets(main);
@@ -95,10 +104,10 @@ function highlightNav(lectureId, sectionId) {
 
 async function route() {
   const { lectureId, sectionId } = parseRoute(location.hash);
-  const lecture = findLecture(lectureId);
+  const found = findPage(lectureId);
   document.body.classList.remove('nav-open');
 
-  if (!lecture) {
+  if (!found) {
     currentLectureId = null;
     document.title = SITE_TITLE;
     renderHome();
@@ -107,10 +116,11 @@ async function route() {
     return;
   }
 
+  const { page: lecture, collection } = found;
   if (lecture.id !== currentLectureId) {
     currentLectureId = lecture.id;
-    document.title = `L${lecture.number}: ${lecture.title} · ${SITE_TITLE}`;
-    await renderLecture(lecture);
+    document.title = `${collection.short}${lecture.number}: ${lecture.title} · ${SITE_TITLE}`;
+    await renderLecture(lecture, collection);
   }
   highlightNav(lecture.id, sectionId);
   const target = sectionId && document.getElementById(sectionId);

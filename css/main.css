@@ -518,3 +518,27 @@ dfn, .term { font-style: normal; font-weight: 700; }
 .graph__vertex.in-set-a circle { stroke: var(--series-3); stroke-width: 6; }
 .graph__vertex.in-set-b circle { stroke: var(--series-4); stroke-width: 6; }
 .graph__vertex.in-set-a.in-set-b circle { stroke: var(--series-1); }
+
+/* Lectures 13–14: faces, sample points, components after removing S */
+.graph__face { fill: color-mix(in srgb, var(--c, var(--accent)) 16%, transparent); stroke: none; pointer-events: none; }
+.graph__face.color-1 { --c: var(--series-1); } .graph__face.color-2 { --c: var(--series-2); } .graph__face.color-3 { --c: var(--series-3); }
+.graph__face.color-4 { --c: var(--series-4); } .graph__face.color-5 { --c: var(--series-5); } .graph__face.color-6 { --c: var(--series-6); }
+.graph__face.color-7 { --c: #8a6d3b; } .graph__face.color-8 { --c: #2aa198; }
+.graph__face.is-region { fill: color-mix(in srgb, var(--accent) 10%, transparent); stroke: var(--accent); stroke-width: 1; }
+.graph__dot { fill: var(--ok); pointer-events: none; }
+.graph__edge.is-crossing { stroke: var(--bad); stroke-width: 4; }
+.graph__vertex.in-s circle { fill: var(--text); stroke: var(--text); }
+.graph__vertex.in-s text { fill: var(--surface); }
+.graph__vertex.is-odd-comp circle { stroke-width: 4; }
+.graph__vertex.is-even-comp circle { stroke-dasharray: 4 3; }
+.problem { margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); border-left: 4px solid var(--accent); }
+.problem__head { display: flex; justify-content: space-between; gap: 1rem; font-family: var(--font-ui); font-weight: 700; color: var(--accent); margin-bottom: 0.35rem; }
+.problem__points { color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+.topics { margin: 0.75rem 0 1rem; padding: 0.6rem 0.9rem; background: var(--accent-soft); border-radius: 8px; font-family: var(--font-ui); font-size: 0.9rem; }
+.topics__title { font-weight: 700; margin-right: 0.4rem; }
+.topics ul { margin: 0.3rem 0 0; padding-left: 1.1rem; }
+.hint { margin: 0.6rem 0; }
+.hint__body { margin-top: 0.4rem; padding: 0.6rem 0.9rem; border-left: 3px solid var(--box-note); background: var(--surface-2); border-radius: 0 8px 8px 0; }
+
+.nav__heading { margin: 1.25rem 0 0.4rem 0.5rem; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+.home-collection { margin-bottom: 2.5rem; }

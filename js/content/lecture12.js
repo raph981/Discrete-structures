@@ -68,7 +68,7 @@ const generalMatchings = {
     ${box('lemma', '(Blossom)', tx`The clever trick: <em>contract</em> the blossom to a single vertex and run the process on the new graph.
       Suppose $G$ with matching $M$ has a blossom $B$ (with or without stem). Let $G'$ be the graph with $B$ contracted to a single vertex $b'$, and $M'$ the contracted $M$, a matching of $G'$. Then
       $$\text{there is an } M\text{-augmenting path in } G \iff \text{there is an } M'\text{-augmenting path in } G'.$$`)}
-    <p>The proof of the lemma and the complete algorithm (Edmonds' blossom algorithm) follow in the next lecture.</p>
+    <p>The proof of the lemma and the complete algorithm (Edmonds' blossom algorithm) follow in <a href="#/lecture13/blossom-lemma">lecture 13</a>.</p>
     ${exercise('Why does an odd cycle cause trouble at all? Think of the bipartite algorithm.',
     tx`In a bipartite graph every vertex is reached only “from the correct side”, so the parity of its distance is well defined. In an odd cycle a vertex can be reached by an even-length and by an odd-length alternating path; following parents may then give a walk that repeats vertices instead of an augmenting path. Contracting the blossom removes this ambiguity.`)}
   `,
