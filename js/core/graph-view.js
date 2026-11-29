@@ -27,6 +27,9 @@ function svg(tag, attrs = {}) {
  * @property {(v: string) => string} [vertexLabel]   text inside the vertex (default: its id)
  * @property {(u: string, v: string) => string} [edgeLabel]
  * @property {[string, string][]} [ghostEdges]       dashed edges that are not part of the graph (e.g. "missing" edges)
+ * @property {{u: string, v: string, label?: string, className?: string}[]} [arcs]
+ *           directed edges drawn as arrows u → v (in addition to the undirected edges of `graph`);
+ *           if both u → v and v → u are present, both are drawn slightly curved
  */
 
 /**
@@ -39,6 +42,11 @@ export function graphView({
   onVertexClick, onEdgeClick, onBackgroundClick, onDrag,
 } = {}) {
   const element = svg('svg', { viewBox: `0 0 ${width} ${height}`, class: 'graph', role: 'img', 'aria-label': ariaLabel });
+  const defs = svg('defs');
+  const marker = svg('marker', { id: `arrow-${Math.random().toString(36).slice(2)}`, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+  marker.append(svg('path', { d: 'M0,0 L10,5 L0,10 z', class: 'graph__arrowhead' }));
+  defs.append(marker);
+  element.append(defs);
   const edgeLayer = svg('g', { class: 'graph__edges' });
   const vertexLayer = svg('g', { class: 'graph__vertices' });
   element.append(edgeLayer, vertexLayer);
@@ -74,6 +82,32 @@ export function graphView({
         if (ny > 0 || (ny === 0 && nx > 0)) [nx, ny] = [-nx, -ny]; // prefer above / left
         const text = svg('text', { x: (a.x + b.x) / 2 + nx * 11, y: (a.y + b.y) / 2 + ny * 11 + 4, class: 'graph__edge-label' });
         text.textContent = label;
+        group.append(text);
+      }
+      edgeLayer.append(group);
+    }
+    const arcs = state.arcs ?? [];
+    const arcKeys = new Set(arcs.map((a) => `${a.u}>${a.v}`));
+    for (const arc of arcs) {
+      const a = pos(arc.u); const b = pos(arc.v);
+      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const [ux, uy] = [(b.x - a.x) / len, (b.y - a.y) / len];
+      const [nx, ny] = [uy, -ux]; // normal to the left of the direction of travel
+      const bend = arcKeys.has(`${arc.v}>${arc.u}`) ? 16 : 0;
+      const start = { x: a.x + ux * (radius + 1), y: a.y + uy * (radius + 1) };
+      const end = { x: b.x - ux * (radius + 3), y: b.y - uy * (radius + 3) };
+      const ctrl = { x: (a.x + b.x) / 2 + nx * bend * 2, y: (a.y + b.y) / 2 + ny * bend * 2 };
+      const d = `M${start.x},${start.y} Q${ctrl.x},${ctrl.y} ${end.x},${end.y}`;
+      const group = svg('g', { 'data-u': arc.u, 'data-v': arc.v });
+      group.append(
+        svg('path', { d, class: `graph__arc ${arc.className ?? ''}`, 'marker-end': `url(#${marker.id})` }),
+        svg('path', { d, class: 'graph__edge-hit', fill: 'none' }),
+      );
+      if (arc.label) {
+        const mid = { x: 0.25 * start.x + 0.5 * ctrl.x + 0.25 * end.x, y: 0.25 * start.y + 0.5 * ctrl.y + 0.25 * end.y };
+        const off = bend ? 10 : 11;
+        const text = svg('text', { x: mid.x + nx * off, y: mid.y + ny * off + 4, class: `graph__edge-label ${arc.className ?? ''}` });
+        text.textContent = arc.label;
         group.append(text);
       }
       edgeLayer.append(group);

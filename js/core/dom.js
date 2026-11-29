@@ -90,9 +90,9 @@ export function textField({ label, value, onInput, placeholder, inputmode = 'tex
   return { element, input, get value() { return input.value; } };
 }
 
-/** Container for a row of controls. */
+/** Container for a row of controls; null/undefined/false items are skipped. */
 export function controls(...items) {
-  return h('div', { class: 'controls' }, items.map((i) => i.element ?? i));
+  return h('div', { class: 'controls' }, items.filter(Boolean).map((i) => i.element ?? i));
 }
 
 /** Small key figure ("stat tile"). */

@@ -14,6 +14,11 @@ Covered so far:
 | 5 – Spanning trees and Kruskal | Correctness and linear time of the spanning tree algorithm, MSTs, Kruskal, MST property | Kruskal step by step, MST property checker with edge swaps |
 | 6 – BFS, DFS and bipartite graphs | BFS vs. DFS, correctness of Kruskal, component labels, bipartite ⇔ no odd cycle | BFS/DFS on the same graph, Kruskal with component labels, bipartiteness test with odd cycle |
 | 7 – Eulerian tours and connectivity | Königsberg, Euler's theorem and tour algorithm, separators, k-connectivity, cliques | Euler tour algorithm step by step, separator / connectivity explorer |
+| 8 – 2-connectivity and blocks | H-paths, ear decompositions, cut vertices/edges, non-separable graphs, blocks, block tree | Ear decomposition step by step, blocks with live block tree |
+| 9 – Matchings and König | Matchings, augmenting paths, M Δ M′ proof, directed exploration in bipartite graphs, vertex covers, König's theorem | Matching builder with augmenting paths, symmetric difference, bipartite augmentation with König cover |
+| 10 – Hall's theorem | Hall's condition (proof via König), k-regular bipartite ⇒ perfect matching, 2k-regular ⇒ 2-factor | Hall's condition explorer, 2-factor construction in four steps |
+| 11 – Network flows and Menger | Flows, s–t cuts, max-flow min-cut, augmenting path algorithm, unit capacities, Menger's theorem | Ford–Fulkerson step by step with residual network and min cut, Menger paths and separator |
+| 12 – Edmonds–Karp and blossoms | Irrational capacities, Edmonds–Karp O(m²n), alternating search in general graphs, blossoms and contraction | Exact φ-power table and plot, path-choice comparison, blossom search with contraction |
 
 ## Running it
 
@@ -39,7 +44,10 @@ The tests check the examples from the lecture notes (e.g. N(w), the non-induced 
 2 automorphisms, the 3 cycles of the lecture 2 graph, the Petersen layers 1/3/6) and the theorems on
 example and random graphs: the Handshake Lemma, the regularizing construction, the four tree
 characterizations agreeing, Moore's bound, Kruskal against a brute-force MST, bipartite ⇔ no odd
-cycle, Euler tours using every edge once, and κ(G) ≤ δ(G).
+cycle, Euler tours using every edge once, κ(G) ≤ δ(G), ear decompositions, blocks partitioning the
+edges into a block tree, König (matching = cover) against brute force, Hall violators, 2-factors,
+max flow = min cut (23 on the lecture network), Menger paths against separators, the φ-power table of
+the irrational example, and the alternating search on random graphs.
 
 ## Structure
 
@@ -50,7 +58,7 @@ js/app.js                navigation and hash routing (#/lecture1/section)
 js/core/                 infrastructure without subject logic
   dom.js                 DOM helpers and controls (sliders, segmented controls, tables, …)
   math.js                math typesetting with KaTeX
-  graph-view.js          SVG drawing of a graph (click and drag handling)
+  graph-view.js          SVG drawing of a graph (click and drag handling, optional directed arcs)
   graph-editor.js        graph editor with tools and example graphs, built on graph-view
   stepper.js             back / next / play / end control for step-by-step algorithms
   plot.js                minimal SVG line plot
@@ -69,7 +77,10 @@ js/lib/graphs/           pure, tested graph algorithms (no DOM)
   bipartite.js           bipartition or odd cycle
   euler.js               Euler's theorem and the tour algorithm
   connectivity.js        separators and κ(G)
-js/data/graphs.js        example graphs with drawing positions (and edge weights)
+  blocks.js              ear decompositions, cut vertices/edges, blocks, block tree
+  matching.js            matchings, augmenting paths, bipartite search, König, Hall, 2-factors, blossoms
+  flow.js                networks, Ford–Fulkerson / Edmonds–Karp, min cuts, Menger, irrational example
+js/data/graphs.js        example graphs with positions, edge weights, bipartite examples and flow networks
 js/widgets/              interactive figures, one file each
 js/content/              lecture content, one file per lecture
   blocks.js              building blocks: box(), proof(), exercise(), widget(), …
@@ -84,7 +95,7 @@ nothing about the DOM, which keeps it easy to test.
 
 **New lecture**
 
-1. Create `js/content/lecture08.js` following `lecture01.js`: an object with `id`, `number`, `title`,
+1. Create `js/content/lecture13.js` following `lecture01.js`: an object with `id`, `number`, `title`,
    `summary` and `sections` (each with `id`, `title`, `body`).
 2. Import it in `js/content/index.js` and append it to `LECTURES`.
 

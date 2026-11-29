@@ -39,4 +39,19 @@ export const WIDGETS = {
   // Lecture 7: Eulerian tours, connectivity
   'euler-tour': () => import('./euler-tour.js'),
   'connectivity': () => import('./connectivity.js'),
+  // Lecture 8: ear decompositions, blocks
+  'ear-decomposition': () => import('./ear-decomposition.js'),
+  'blocks': () => import('./blocks.js'),
+  // Lecture 9: matchings, König
+  'matching': () => import('./matching.js'),
+  'symmetric-difference': () => import('./symmetric-difference.js'),
+  'bipartite-matching': () => import('./bipartite-matching.js'),
+  // Lecture 10: Hall's theorem
+  'hall': () => import('./hall.js'),
+  'two-factor': () => import('./two-factor.js'),
+  // Lectures 11 and 12: flows, Menger, general matchings
+  'flow-network': () => import('./flow-network.js'),
+  'menger': () => import('./menger.js'),
+  'irrational-flow': () => import('./irrational-flow.js'),
+  'blossom-search': () => import('./blossom-search.js'),
 };

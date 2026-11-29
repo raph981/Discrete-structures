@@ -335,7 +335,7 @@ dfn, .term { font-style: normal; font-weight: 700; }
   text-anchor: middle; dominant-baseline: central; pointer-events: none;
 }
 .graph--compact .graph__vertex text { font-size: 9px; }
-.graph--large .graph__vertex text { font-size: 18px; }
+.graph--large .graph__vertex text { font-size: 15px; }
 .graph--compact .graph__edge { stroke-width: 1.8; }
 
 /* state classes set by widgets */
@@ -476,3 +476,45 @@ dfn, .term { font-style: normal; font-weight: 700; }
 .plot-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0 0 0.4rem; padding: 0; font-size: 0.82rem; color: var(--text-muted); }
 .plot-legend li { display: inline-flex; align-items: center; gap: 0.4rem; }
 .plot-legend__swatch { display: inline-block; width: 18px; height: 3px; border-radius: 2px; background: var(--series-color); }
+
+/* Directed edges (arcs) – lectures 9–12 */
+.graph__arc { fill: none; stroke: var(--text-muted); stroke-width: 2.2; color: var(--text-muted); }
+.graph__arrowhead { fill: context-stroke; }
+.graph__arc.is-flow { stroke: var(--edge); stroke-width: 3; }
+.graph__arc.is-full { stroke: var(--bad); stroke-width: 3; }
+.graph__arc.is-path { stroke: var(--graph-h); stroke-width: 4.5; }
+.graph__arc.is-matching { stroke: var(--ok); stroke-width: 3.5; }
+.graph__arc.is-muted { opacity: 0.25; }
+.graph__arc.is-cut { stroke: var(--warn); stroke-width: 4; stroke-dasharray: 7 4; }
+.graph__edge-label.is-muted { opacity: 0.35; }
+
+/* Lectures 8–12: blocks, ears, matchings, flows */
+.graph__edge.ecolor-1 { stroke: var(--series-1); } .graph__edge.ecolor-2 { stroke: var(--series-2); }
+.graph__edge.ecolor-3 { stroke: var(--series-3); } .graph__edge.ecolor-4 { stroke: var(--series-4); }
+.graph__edge.ecolor-5 { stroke: var(--series-5); } .graph__edge.ecolor-6 { stroke: var(--series-6); }
+.graph__edge.ecolor-7 { stroke: #8a6d3b; } .graph__edge.ecolor-8 { stroke: #2aa198; }
+.graph__edge[class*="ecolor-"] { stroke-width: 3.5; }
+.graph__edge.is-current-ear { stroke-width: 6; }
+.ecolor-text-1 { color: var(--series-1); } .ecolor-text-2 { color: var(--series-2); } .ecolor-text-3 { color: var(--series-3); }
+.ecolor-text-4 { color: var(--series-4); } .ecolor-text-5 { color: var(--series-5); } .ecolor-text-6 { color: var(--series-6); }
+.ecolor-text-7 { color: #8a6d3b; } .ecolor-text-8 { color: #2aa198; }
+.ear-list li, .block-list li { font-weight: 600; }
+.graph__edge.is-bridge { stroke-dasharray: 8 5; }
+.graph__vertex.is-cut-vertex circle { stroke: var(--text); stroke-width: 5; fill: var(--surface-2); }
+.graph__vertex.is-block-node circle { stroke-width: 3; }
+
+.graph__edge.is-matched { stroke: var(--graph-h); stroke-width: 6; }
+.graph__edge.on-path { stroke-width: 8; stroke-dasharray: 10 5; stroke-opacity: 0.9; }
+.graph__edge.on-path:not(.is-matched) { stroke: var(--warn); }
+.graph__edge.is-stem { stroke-dasharray: 2 5; stroke-width: 5; stroke-linecap: round; }
+.graph__edge.is-halt { stroke: var(--bad); stroke-width: 7; }
+.graph__edge.is-faint:not(.is-matched):not(.on-path):not(.is-halt) { opacity: 0.45; }
+.graph__vertex.is-unmatched circle { stroke-dasharray: 4 3; }
+.graph__edge.is-red { stroke: var(--graph-h); stroke-width: 5; }
+.graph__edge.is-blue { stroke: var(--edge); stroke-width: 5; }
+.graph__edge.in-both { stroke: var(--series-1); stroke-width: 5; }
+.graph__edge.is-hidden { opacity: 0.06; }
+.graph__vertex.in-cover circle { stroke: var(--warn); stroke-width: 6; }
+.graph__vertex.in-set-a circle { stroke: var(--series-3); stroke-width: 6; }
+.graph__vertex.in-set-b circle { stroke: var(--series-4); stroke-width: 6; }
+.graph__vertex.in-set-a.in-set-b circle { stroke: var(--series-1); }

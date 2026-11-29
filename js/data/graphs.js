@@ -161,6 +161,32 @@ export const EXAMPLES = {
     vertices: ring(['a', 'b', 'c', 'd', 'e', 'f'], 300, 185, 140),
     edges: cycleEdges(['a', 'b', 'c', 'd', 'e', 'f']),
   },
+  /** Lecture 8: a connected graph with several blocks (two 2-connected blocks, cut edges, a pendant edge). */
+  blocky: {
+    label: 'Several blocks',
+    vertices: {
+      a: [60, 90], b: [60, 270], c: [170, 180], d: [280, 180], e: [360, 80], f: [450, 180], g: [360, 290], h: [550, 100], i: [550, 280], j: [170, 320],
+    },
+    edges: [['a', 'b'], ['b', 'c'], ['a', 'c'], ['c', 'd'], ['d', 'e'], ['e', 'f'], ['f', 'g'], ['g', 'd'], ['e', 'g'], ['f', 'h'], ['f', 'i'], ['h', 'i'], ['c', 'j']],
+  },
+  /** Lecture 9: the matching example (a square with a diagonal and a pendant path). */
+  matchingNotes: {
+    label: 'Lecture 9 example',
+    vertices: { a: [120, 110], b: [260, 110], c: [260, 280], d: [120, 280], e: [400, 50], f: [520, 160] },
+    edges: [['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'a'], ['a', 'c'], ['b', 'e'], ['e', 'f']],
+  },
+  /** Lecture 12: a 5-cycle with a stem – the alternating search finds a blossom. */
+  blossom: {
+    label: 'Blossom with stem',
+    vertices: { r: [50, 180], s1: [150, 180], b: [250, 180], c1: [330, 70], c2: [470, 90], c3: [470, 270], c4: [330, 290], x: [560, 200], y: [560, 320] },
+    edges: [['r', 's1'], ['s1', 'b'], ['b', 'c1'], ['c1', 'c2'], ['c2', 'c3'], ['c3', 'c4'], ['c4', 'b'], ['c3', 'x'], ['x', 'y']],
+  },
+  /** A 4-regular graph: the circulant C₈(1, 2) (each vertex joined to the next two around a circle). */
+  circulant8: {
+    label: '4-regular C₈(1,2)',
+    vertices: ring(['0', '1', '2', '3', '4', '5', '6', '7'], 300, 182, 150),
+    edges: ['0', '1', '2', '3', '4', '5', '6', '7'].flatMap((v, i, a) => [[v, a[(i + 1) % 8]], [v, a[(i + 2) % 8]]]),
+  },
   empty: {
     label: 'Empty',
     vertices: {},
@@ -274,3 +300,67 @@ export function loadWeightedExample(key) {
   }));
   return { graph, positions, weights };
 }
+
+/**
+ * Bipartite examples for matchings and Hall's theorem: vertices of A are drawn on the left, B on the right.
+ * Each entry: { label, A: [...], B: [...], edges }.
+ */
+export const BIPARTITE = {
+  teams: {
+    label: 'Teams and projects',
+    A: ['Ana', 'Ben', 'Cem', 'Dia', 'Eli'],
+    B: ['P1', 'P2', 'P3', 'P4', 'P5'],
+    edges: [['Ana', 'P1'], ['Ana', 'P2'], ['Ben', 'P1'], ['Cem', 'P2'], ['Cem', 'P3'], ['Cem', 'P4'], ['Dia', 'P3'], ['Dia', 'P5'], ['Eli', 'P4'], ['Eli', 'P5']],
+  },
+  hallFails: {
+    label: 'Hall fails',
+    A: ['a1', 'a2', 'a3', 'a4'],
+    B: ['b1', 'b2', 'b3', 'b4'],
+    edges: [['a1', 'b1'], ['a2', 'b1'], ['a2', 'b2'], ['a3', 'b1'], ['a3', 'b2'], ['a4', 'b2'], ['a4', 'b3'], ['a4', 'b4']],
+  },
+  cube: {
+    label: '3-regular (cube)',
+    A: ['a', 'c', 'f', 'h'],
+    B: ['b', 'd', 'e', 'g'],
+    edges: [['a', 'b'], ['a', 'd'], ['a', 'e'], ['c', 'b'], ['c', 'd'], ['c', 'g'], ['f', 'b'], ['f', 'e'], ['f', 'g'], ['h', 'd'], ['h', 'e'], ['h', 'g']],
+  },
+  ladder: {
+    label: 'Long augmenting path',
+    A: ['a1', 'a2', 'a3', 'a4'],
+    B: ['b1', 'b2', 'b3', 'b4'],
+    edges: [['a1', 'b1'], ['a1', 'b2'], ['a2', 'b2'], ['a2', 'b3'], ['a3', 'b3'], ['a3', 'b4'], ['a4', 'b4']],
+  },
+};
+
+/** Graph + two-column positions for a bipartite example. */
+export function loadBipartite(key) {
+  const spec = BIPARTITE[key];
+  const gap = (n, i) => 40 + ((360 - 80) * (i + 0.5)) / n;
+  const positions = {
+    ...Object.fromEntries(spec.A.map((v, i) => [v, { x: 150, y: gap(spec.A.length, i) }])),
+    ...Object.fromEntries(spec.B.map((v, i) => [v, { x: 450, y: gap(spec.B.length, i) }])),
+  };
+  return { graph: new Graph([...spec.A, ...spec.B], spec.edges), positions, A: [...spec.A], B: [...spec.B] };
+}
+
+/** Flow networks: arcs [u, v, capacity] and positions. */
+export const NETWORKS = {
+  lecture: {
+    label: 'Lecture network',
+    s: 's', t: 't',
+    vertices: { s: [50, 180], a: [210, 70], f: [210, 290], b: [400, 70], g: [400, 290], t: [550, 180] },
+    arcs: [['s', 'a', 16], ['s', 'f', 13], ['a', 'f', 10], ['f', 'a', 4], ['a', 'b', 12], ['f', 'g', 14], ['g', 'b', 7], ['b', 't', 20], ['g', 't', 4]],
+  },
+  diamond: {
+    label: 'Bad choices matter',
+    s: 's', t: 't',
+    vertices: { s: [70, 180], a: [300, 60], b: [300, 300], t: [530, 180] },
+    arcs: [['s', 'a', 100], ['s', 'b', 100], ['a', 'b', 1], ['a', 't', 100], ['b', 't', 100]],
+  },
+  layers: {
+    label: 'Unit capacities',
+    s: 's', t: 't',
+    vertices: { s: [50, 180], a: [180, 70], b: [180, 180], c: [180, 290], d: [380, 70], e: [380, 180], f: [380, 290], t: [550, 180] },
+    arcs: [['s', 'a', 1], ['s', 'b', 1], ['s', 'c', 1], ['a', 'd', 1], ['a', 'e', 1], ['b', 'd', 1], ['c', 'e', 1], ['c', 'f', 1], ['b', 'f', 1], ['d', 't', 1], ['e', 't', 1], ['f', 't', 1]],
+  },
+};

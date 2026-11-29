@@ -24,9 +24,17 @@ import lecture04 from './lecture04.js';
 import lecture05 from './lecture05.js';
 import lecture06 from './lecture06.js';
 import lecture07 from './lecture07.js';
+import lecture08 from './lecture08.js';
+import lecture09 from './lecture09.js';
+import lecture10 from './lecture10.js';
+import lecture11 from './lecture11.js';
+import lecture12 from './lecture12.js';
 
 /** @type {Lecture[]} */
-export const LECTURES = [lecture01, lecture02, lecture03, lecture04, lecture05, lecture06, lecture07];
+export const LECTURES = [
+  lecture01, lecture02, lecture03, lecture04, lecture05, lecture06,
+  lecture07, lecture08, lecture09, lecture10, lecture11, lecture12,
+];
 
 /** @returns {Lecture | undefined} */
 export function findLecture(id) {
